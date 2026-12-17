@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGT Logística Pro - Grupo 10</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      .print-full { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="no-print w-full lg:w-72 bg-slate-900 text-slate-100 flex flex-col justify-between shadow-xl">
+      <div>
+        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white text-xl shadow-lg">
+            <i class="fa-solid fa-ship"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg tracking-tight leading-tight">SGT Logística Pro</h1>
+            <p class="text-xs text-slate-400">Proyecto Final • Grupo 10</p>
+          </div>
+        </div>
+
+        <nav class="p-4 space-y-2">
+          <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard Ejecutivo
+          </button>
+          <button onclick="switchTab('incoterms')" id="btn-incoterms" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
+            <i class="fa-solid fa-globe w-5 text-center"></i> Incoterms & Costos
+          </button>
+          <button onclick="switchTab('flota')" id="btn-flota" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
+            <i class="fa-solid fa-truck-fast w-5 text-center"></i> Flota & Distribución
+          </button>
+          <button onclick="switchTab('cedi')" id="btn-cedi" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
+            <i class="fa-solid fa-warehouse w-5 text-center"></i> Centro Distribución (CEDI)
+          </button>
+          <button onclick="switchTab('guia')" id="btn-guia" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
+            <i class="fa-solid fa-book-open w-5 text-center"></i> Matriz Incoterms 2020
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-800">
+        <button onclick="window.print()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition shadow">
+          <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+        </button>
+        <p class="text-[11px] text-slate-500 text-center mt-3">100% Funcional Offline • 2026</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5 lg:p-8 print-full overflow-y-auto">
+      <!-- Top Bar -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <h2 id="page-title" class="text-2xl font-bold text-slate-900">Dashboard Ejecutivo</h2>
+          <p class="text-sm text-slate-500">Sistema Integral de Gestión de Transporte, Incoterms y Costos Logísticos</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <span class="px-3 py-1.5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span> Cálculos en vivo
+          </span>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Casos Integrados</p>
+              <h3 class="text-3xl font-bold text-slate-900 mt-1">4</h3>
+              <p class="text-xs text-emerald-600 mt-1">DEMOSA, INPROSA, BYMAS, DIHPESA</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Último DDP Calculado</p>
+              <h3 id="kpi-ddp" class="text-2xl font-bold text-slate-900 mt-1">$0.00</h3>
+              <p class="text-xs text-slate-500 mt-1">En módulo Incoterms</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-dollar-sign"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Flota Requerida</p>
+              <h3 id="kpi-camiones" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1">Camiones operativos</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-truck"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Costo Mensual CEDI</p>
+              <h3 id="kpi-cedi" class="text-2xl font-bold text-slate-900 mt-1">$0.00</h3>
+              <p class="text-xs text-slate-500 mt-1">Gastos fijos + personal</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-warehouse"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div class="xl:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-blue-600"></i> Desglose de la Cadena Incoterms Actual
+            </h3>
+            <div class="h-72">
+              <canvas id="incotermsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-500"></i> Accesos Rápidos a Casos
+              </h3>
+              <div class="space-y-3">
+                <button onclick="switchTab('incoterms'); loadDemosa();" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-between">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-900">DEMOSA (China → Amarateca)</p>
+                    <p class="text-xs text-slate-500">Bobinas de latón • DPU y Contraoferta CIF</p>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-blue-600"></i>
+                </button>
+                <button onclick="switchTab('incoterms'); loadInprosa();" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition flex items-center justify-between">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-900">INPROSA (Japón → Siguatepeque)</p>
+                    <p class="text-xs text-slate-500">Máquina sellado • Comparativa DDP USA</p>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-indigo-600"></i>
+                </button>
+                <button onclick="switchTab('flota'); loadBymas();" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 transition flex items-center justify-between">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-900">BYMAS (Distribución Bicicletas)</p>
+                    <p class="text-xs text-slate-500">12 cont/mes • 6 destinos nacionales</p>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-amber-600"></i>
+                </button>
+                <button onclick="switchTab('flota'); loadDihpesa();" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition flex items-center justify-between">
+                  <div>
+                    <p class="font-semibold text-sm text-slate-900">DIHPESA (Distribución Diésel)</p>
+                    <p class="text-xs text-slate-500">500,000 gal/mes • Cisternas C2 y T3-S3</p>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-emerald-600"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INCOTERMS & COSTOS -->
+      <section id="tab-incoterms" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadDemosa()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-download mr-1.5"></i> Cargar DEMOSA
+            </button>
+            <button onclick="loadInprosa()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-download mr-1.5"></i> Cargar INPROSA
+            </button>
+            <button onclick="resetIncoterms()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-sm font-semibold transition">
+              <i class="fa-solid fa-eraser mr-1.5"></i> Limpiar
+            </button>
+          </div>
+          <span id="inco-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Modo: Personalizado</span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Inputs -->
+          <div class="xl:col-span-7 space-y-5">
+            <!-- Origen -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-3 text-sm uppercase tracking-wide text-blue-700">1. Mercancía & Origen (EXW → FOB)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Mercancía ($)</label>
+                  <input type="number" id="in-mercancia" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="165000" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Unidades (Láminas/Máq.)</label>
+                  <input type="number" id="in-unidades" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="2500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Contenedores / Viajes</label>
+                  <input type="number" id="in-contenedores" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="13" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Carga / Grúa Origen ($)</label>
+                  <input type="number" id="in-grua-orig" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="0" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Flete Interno Origen ($/cont.)</label>
+                  <input type="number" id="in-flete-orig" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="1010.75" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Gastos Exportación ($/cont.)</label>
+                  <input type="number" id="in-gastos-exp" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="450" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Internacional -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-3 text-sm uppercase tracking-wide text-indigo-700">2. Flete Internacional & Seguro (CFR → CIF)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Flete Marítimo ($/cont.)</label>
+                  <input type="number" id="in-flete-int" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="7500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cargo ARB (%)</label>
+                  <input type="number" step="0.1" id="in-arb" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="2" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tasa Seguro Int. (%)</label>
+                  <input type="number" step="0.05" id="in-seguro" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="0.65" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Destino -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-3 text-sm uppercase tracking-wide text-emerald-700">3. Puerto Destino, Impuestos & Entrega (DAP → DDP)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Portuaria / Estiba ($/cont.)</label>
+                  <input type="number" id="in-portuaria" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="800" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Agente Aduanero ($/cont.)</label>
+                  <input type="number" id="in-aduanero" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="350" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Impuestos ISV/Arancel (%)</label>
+                  <input type="number" step="0.5" id="in-impuesto" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="15" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Flete Interno Dest. ($/cont.)</label>
+                  <input type="number" id="in-flete-dest" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="534.30" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Descarga / Grúa Dest. ($)</label>
+                  <input type="number" id="in-descarga" oninput="calcIncoterms()" class="w-full px-3 py-2 border rounded-lg text-sm" value="0" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Días Tránsito / T. Muerto ($/día)</label>
+                  <div class="flex gap-1">
+                    <input type="number" id="in-dias" oninput="calcIncoterms()" class="w-1/2 px-2 py-2 border rounded-lg text-sm" value="35" title="Días" />
+                    <input type="number" id="in-costo-dia" oninput="calcIncoterms()" class="w-1/2 px-2 py-2 border rounded-lg text-sm" value="0" title="$/día" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="xl:col-span-5 space-y-5">
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg">
+              <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-blue-400"></i> Escalera de Incoterms
+              </h3>
+              <div class="space-y-2.5 text-sm" id="inco-results-list"></div>
+
+              <div class="mt-5 pt-4 border-t border-slate-700 grid grid-cols-2 gap-3">
+                <div class="bg-slate-800 p-3 rounded-xl">
+                  <p class="text-[11px] text-slate-400 uppercase">Costo Unitario (DPU)</p>
+                  <p id="res-unit-dpu" class="text-xl font-bold text-emerald-400">$0.00</p>
+                </div>
+                <div class="bg-slate-800 p-3 rounded-xl">
+                  <p class="text-[11px] text-slate-400 uppercase">Contraoferta CIF (-5%)</p>
+                  <p id="res-contra-cif" class="text-xl font-bold text-amber-400">$0.00</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comparativa DDP USA -->
+            <div id="comparativa-box" class="bg-amber-50 border border-amber-200 p-5 rounded-2xl">
+              <h4 class="font-bold text-amber-900 text-sm mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced"></i> Decisión con Tiempos Muertos (INPROSA)
+              </h4>
+              <p id="comparativa-texto" class="text-xs text-amber-800 leading-relaxed">
+                Carga el caso INPROSA o ingresa días de tránsito y costo por día muerto para comparar la importación vs. la oferta DDP USA ($160,000 en 5 días).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FLOTA Y DISTRIBUCION -->
+      <section id="tab-flota" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadBymas()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold transition">
+              <i class="fa-solid fa-bicycle mr-1.5"></i> Cargar BYMAS (Bicicletas)
+            </button>
+            <button onclick="loadDihpesa()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
+              <i class="fa-solid fa-gas-pump mr-1.5"></i> Cargar DIHPESA (Diésel)
+            </button>
+          </div>
+          <span id="flota-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Caso: BYMAS</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-500">Volumen Mensual Total</label>
+            <input type="number" id="fl-volumen" oninput="calcFlota()" class="w-full mt-1 px-3 py-2 border rounded-lg font-bold text-slate-900" value="3000" />
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-500">Capacidad por Camión</label>
+            <input type="number" id="fl-capacidad" oninput="calcFlota()" class="w-full mt-1 px-3 py-2 border rounded-lg font-bold text-slate-900" value="80" />
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-500">Días Hábiles al Mes</label>
+            <input type="number" id="fl-dias" oninput="calcFlota()" class="w-full mt-1 px-3 py-2 border rounded-lg font-bold text-slate-900" value="23" />
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-500">Precio Diésel ($/gln) / km/gln</label>
+            <div class="flex gap-2 mt-1">
+              <input type="number" step="0.1" id="fl-diesel" oninput="calcFlota()" class="w-1/2 px-2 py-2 border rounded-lg font-bold" value="4.70" />
+              <input type="number" step="0.5" id="fl-rend" oninput="calcFlota()" class="w-1/2 px-2 py-2 border rounded-lg font-bold" value="16" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-3 text-sm">Costos Fijos Mensuales por Camión ($)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div>
+              <label class="text-xs text-slate-500">Salario + Prestaciones</label>
+              <input type="number" id="fl-salario" oninput="calcFlota()" class="w-full px-3 py-1.5 border rounded-lg" value="750" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Mantenimiento / Mes</label>
+              <input type="number" id="fl-mant" oninput="calcFlota()" class="w-full px-3 py-1.5 border rounded-lg" value="600" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Legal / EPP / Imprevistos</label>
+              <input type="number" id="fl-otros" oninput="calcFlota()" class="w-full px-3 py-1.5 border rounded-lg" value="225" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500">Costo Base Producto ($/u)</label>
+              <input type="number" step="0.01" id="fl-base-prod" oninput="calcFlota()" class="w-full px-3 py-1.5 border rounded-lg" value="221.50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-900 text-sm">Rutas, Flota Requerida y Costo Unitario por Destino</h3>
+            <span id="fl-res-camiones" class="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-bold">Camiones necesarios: 0</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="p-3">Destino</th>
+                  <th class="p-3 text-right">Dist. Ida (km)</th>
+                  <th class="p-3 text-right">Días (I/V)</th>
+                  <th class="p-3 text-right">% Asig.</th>
+                  <th class="p-3 text-right">Viajes/Mes</th>
+                  <th class="p-3 text-right">Días-Camión</th>
+                  <th class="p-3 text-right">Combustible ($)</th>
+                  <th class="p-3 text-right">Costo Unit. Entregado</th>
+                </tr>
+              </thead>
+              <tbody id="flota-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CEDI -->
+      <section id="tab-cedi" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-warehouse text-emerald-600"></i> Estructura de Costos Fijos Mensuales del CEDI (Caso DIHPESA)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div><label class="text-xs text-slate-500">Alquiler de Plantel ($/mes)</label><input type="number" id="cedi-alquiler" oninput="calcCedi()" value="5000" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Mantenimiento Tanques/Equipos ($)</label><input type="number" id="cedi-mant" oninput="calcCedi()" value="2500" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Sistemas IT y Software ($)</label><input type="number" id="cedi-it" oninput="calcCedi()" value="1500" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Seguridad Privada ($)</label><input type="number" id="cedi-seg" oninput="calcCedi()" value="2000" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Servicios Públicos ($)</label><input type="number" id="cedi-serv" oninput="calcCedi()" value="1500" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Personal Admin + Operativo (Base $)</label><input type="number" id="cedi-pers" oninput="calcCedi()" value="7000" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Depreciación Mobiliario ($10k/60m)</label><input type="number" id="cedi-dep" oninput="calcCedi()" value="166.67" class="w-full px-3 py-2 border rounded-lg"></div>
+              <div><label class="text-xs text-slate-500">Imprevistos ($)</label><input type="number" id="cedi-imp" oninput="calcCedi()" value="2000" class="w-full px-3 py-2 border rounded-lg"></div>
+            </div>
+            <div class="mt-4 flex items-center gap-2">
+              <input type="checkbox" id="cedi-prestaciones" checked onchange="calcCedi()" class="w-4 h-4 accent-emerald-600">
+              <label for="cedi-prestaciones" class="text-sm text-slate-700 font-medium">Prorratear 13.º y 14.º mes en personal (+2/12 = 16.67%)</label>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-lg mb-4">Resumen CEDI</h3>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between"><span class="text-slate-400">Gastos Operativos</span><span id="cedi-res-op" class="font-semibold">$0.00</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Nómina (con/sin 13-14)</span><span id="cedi-res-nom" class="font-semibold">$0.00</span></div>
+                <div class="flex justify-between border-t border-slate-700 pt-3 text-base"><span class="font-bold">Total Mensual CEDI</span><span id="cedi-res-total" class="font-bold text-emerald-400">$0.00</span></div>
+              </div>
+              <div class="mt-6">
+                <label class="text-xs text-slate-400 block mb-1">Volumen Mensual (galones o u.)</label>
+                <input type="number" id="cedi-vol" oninput="calcCedi()" value="500000" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold">
+                <div class="mt-3 p-3 bg-slate-800 rounded-xl">
+                  <p class="text-xs text-slate-400">Costo CEDI por unidad/galón</p>
+                  <p id="cedi-res-unit" class="text-2xl font-bold text-blue-400">$0.0000</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GUIA INCOTERMS -->
+      <section id="tab-guia" class="hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 border-b">
+            <h3 class="font-bold text-slate-900">Matriz Rápida de Responsabilidades — Incoterms® 2020</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-center">
+              <thead class="bg-slate-900 text-white text-xs uppercase">
+                <tr>
+                  <th class="p-3 text-left">Incoterm</th>
+                  <th class="p-3">Carga Origen</th>
+                  <th class="p-3">Aduana Exp.</th>
+                  <th class="p-3">Flete Int.</th>
+                  <th class="p-3">Seguro</th>
+                  <th class="p-3">Aduana Imp.</th>
+                  <th class="p-3">Descarga Dest.</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-3 font-bold text-left">EXW</td><td>Comprador</td><td>Comprador</td><td>Comprador</td><td>Comprador</td><td>Comprador</td><td>Comprador</td></tr>
+                <tr><td class="p-3 font-bold text-left">FCA</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Comprador</td><td>Comprador</td><td>Comprador</td><td>Comprador</td></tr>
+                <tr><td class="p-3 font-bold text-left">FOB</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Comprador</td><td>Comprador</td><td>Comprador</td><td>Comprador</td></tr>
+                <tr><td class="p-3 font-bold text-left">CIF / CIP</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Comprador</td><td>Comprador</td></tr>
+                <tr><td class="p-3 font-bold text-left">DAP</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Vendedor</td><td>Comprador</td><td>Comprador</td></tr>
+                <tr><td class="p-3 font-bold text-left">DPU</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Vendedor</td><td>Comprador</td><td class="text-emerald-700 font-semibold">Vendedor</td></tr>
+                <tr><td class="p-3 font-bold text-left">DDP</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Vendedor</td><td class="text-emerald-700 font-semibold">Vendedor</td><td>Comprador</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let chartInstance = null;
+    let currentDestinos = [];
+
+    const fmt = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function switchTab(tab) {
+      ['dashboard', 'incoterms', 'flota', 'cedi', 'guia'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('btn-' + t).classList.toggle('active', t === tab);
+      });
+      const titles = {
+        dashboard: 'Dashboard Ejecutivo',
+        incoterms: 'Calculadora de Incoterms & Costos',
+        flota: 'Gestión de Flota y Distribución',
+        cedi: 'Centro de Distribución (CEDI)',
+        guia: 'Matriz Incoterms® 2020'
+      };
+      document.getElementById('page-title').textContent = titles[tab];
+    }
+
+    function loadDemosa() {
+      document.getElementById('inco-badge').textContent = 'Caso: DEMOSA (China → Amarateca)';
+      document.getElementById('in-mercancia').value = 150000; // 2500 lam * 100kg * $0.60
+      document.getElementById('in-unidades').value = 2500;
+      document.getElementById('in-contenedores').value = 12; // 250 ton / 22 ton = 11.36 -> 12
+      document.getElementById('in-grua-orig').value = 0;
+      document.getElementById('in-flete-orig').value = 1010.75; // 311 * 3.25
+      document.getElementById('in-gastos-exp').value = 450;
+      document.getElementById('in-flete-int').value = 7500;
+      document.getElementById('in-arb').value = 2;
+      document.getElementById('in-seguro').value = 0.65;
+      document.getElementById('in-portuaria').value = 800; // 600 + 150 + 50
+      document.getElementById('in-aduanero').value = 350;
+      document.getElementById('in-impuesto').value = 15;
+      document.getElementById('in-flete-dest').value = 534.30; // 274 * 1.95
+      document.getElementById('in-descarga').value = 0;
+      document.getElementById('in-dias').value = 35;
+      document.getElementById('in-costo-dia').value = 0;
+      calcIncoterms();
+    }
+
+    function loadInprosa() {
+      document.getElementById('inco-badge').textContent = 'Caso: INPROSA (Japón → Siguatepeque)';
+      document.getElementById('in-mercancia').value = 85000;
+      document.getElementById('in-unidades').value = 1;
+      document.getElementById('in-contenedores').value = 1;
+      document.getElementById('in-grua-orig').value = 550; // 300 grua + 250 rack
+      document.getElementById('in-flete-orig').value = 327.60; // 168 * 1.95
+      document.getElementById('in-gastos-exp').value = 879.39; // 0.5% FCA + 450
+      document.getElementById('in-flete-int').value = 9500;
+      document.getElementById('in-arb').value = 0;
+      document.getElementById('in-seguro').value = 0.75;
+      document.getElementById('in-portuaria').value = 400;
+      document.getElementById('in-aduanero').value = 250;
+      document.getElementById('in-impuesto').value = 15;
+      document.getElementById('in-flete-dest').value = 1833.70; // 1600 + (123*1.90)
+      document.getElementById('in-descarga').value = 230.68; // 6000 / 26.01
+      document.getElementById('in-dias').value = 25;
+      document.getElementById('in-costo-dia').value = 1500;
+      calcIncoterms();
+    }
+
+    function resetIncoterms() {
+      document.getElementById('inco-badge').textContent = 'Modo: Personalizado';
+      ['in-mercancia','in-grua-orig','in-flete-orig','in-gastos-exp','in-flete-int','in-arb','in-seguro','in-portuaria','in-aduanero','in-impuesto','in-flete-dest','in-descarga','in-dias','in-costo-dia'].forEach(id => document.getElementById(id).value = 0);
+      document.getElementById('in-unidades').value = 1;
+      document.getElementById('in-contenedores').value = 1;
+      calcIncoterms();
+    }
+
+    function calcIncoterms() {
+      const merc = +document.getElementById('in-mercancia').value || 0;
+      const unid = Math.max(1, +document.getElementById('in-unidades').value || 1);
+      const cont = Math.max(1, +document.getElementById('in-contenedores').value || 1);
+      const gruaO = +document.getElementById('in-grua-orig').value || 0;
+      const fleteO = (+document.getElementById('in-flete-orig').value || 0) * cont;
+      const expO = (+document.getElementById('in-gastos-exp').value || 0) * cont;
+      const fleteI = (+document.getElementById('in-flete-int').value || 0) * cont;
+      const arb = fleteI * ((+document.getElementById('in-arb').value || 0) / 100);
+      const segRate = (+document.getElementById('in-seguro').value || 0) / 100;
+      const port = (+document.getElementById('in-portuaria').value || 0) * cont;
+      const adu = (+document.getElementById('in-aduanero').value || 0) * cont;
+      const impRate = (+document.getElementById('in-impuesto').value || 0) / 100;
+      const fleteD = (+document.getElementById('in-flete-dest').value || 0) * cont;
+      const desc = +document.getElementById('in-descarga').value || 0;
+      const dias = +document.getElementById('in-dias').value || 0;
+      const costoDia = +document.getElementById('in-costo-dia').value || 0;
+
+      const EXW = merc;
+      const FCA = EXW + gruaO + fleteO;
+      const FOB = FCA + expO;
+      const CFR = FOB + fleteI + arb;
+      const seguro = CFR * segRate;
+      const CIF = CFR + seguro;
+      const impuestos = CIF * impRate;
+      const DAP = CIF + port + adu + fleteD;
+      const DPU = DAP + desc;
+      const DDP = DPU + impuestos;
+
+      const rows = [
+        ['EXW (En Fábrica)', EXW],
+        ['FCA (Franco Porteador)', FCA],
+        ['FOB (Franco a Bordo)', FOB],
+        ['CFR (Costo y Flete)', CFR],
+        ['CIF / CIP (Con Seguro)', CIF],
+        ['DAP (Entregado en Lugar)', DAP],
+        ['DPU (Entregado Descargado)', DPU],
+        ['DDP (Derechos Pagados)', DDP]
+      ];
+
+      document.getElementById('inco-results-list').innerHTML = rows.map(([label, val], i) => `
+        <div class="flex justify-between items-center ${i >= 6 ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+          <span>${label}</span>
+          <span>${fmt(val)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('res-unit-dpu').textContent = fmt(DPU / unid);
+      document.getElementById('res-contra-cif').textContent = fmt(CIF * 0.95);
+      document.getElementById('kpi-ddp').textContent = fmt(DDP);
+
+      const box = document.getElementById('comparativa-texto');
+      if (costoDia > 0) {
+        const diffDias = Math.max(0, dias - 5);
+        const totalImpConMuerto = DDP + (diffDias * costoDia);
+        box.innerHTML = `<strong>Importación DDP (${dias} días):</strong> ${fmt(DDP)} + ${diffDias} días muertos (${fmt(diffDias * costoDia)}) = <strong>${fmt(totalImpConMuerto)}</strong>.<br>
+        <strong>Oferta USA DDP (5 días):</strong> $160,000.00.<br>
+        <span class="font-bold text-emerald-700">${totalImpConMuerto > 160000 ? 'Recomendación: Comprar a USA DDP (ahorra ' + fmt(totalImpConMuerto - 160000) + ').' : 'Recomendación: Importar directamente (ahorra ' + fmt(160000 - totalImpConMuerto) + ').'}</span>`;
+      } else {
+        box.innerHTML = `Costo DPU por unidad: <strong>${fmt(DPU / unid)}</strong>. Contraoferta CIF (-5%): <strong>${fmt(CIF * 0.95)}</strong> (${fmt((CIF * 0.95) / unid)}/u). Ingresa un costo por día muerto para evaluar alternativas urgentes.`;
+      }
+
+      updateChart([EXW, FOB, CIF, DPU, DDP]);
+    }
+
+    function updateChart(data) {
+      const ctx = document.getElementById('incotermsChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['EXW', 'FOB', 'CIF', 'DPU', 'DDP'],
+          datasets: [{
+            label: 'Costo Acumulado (USD)',
+            data,
+            backgroundColor: ['#94a3b8', '#60a5fa', '#6366f1', '#10b981', '#0f172a'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function loadBymas() {
+      document.getElementById('flota-badge').textContent = 'Caso: BYMAS (Bicicletas)';
+      document.getElementById('fl-volumen').value = 3000;
+      document.getElementById('fl-capacidad').value = 80;
+      document.getElementById('fl-dias').value = 23;
+      document.getElementById('fl-diesel').value = 4.70;
+      document.getElementById('fl-rend').value = 16;
+      document.getElementById('fl-salario').value = 750;
+      document.getElementById('fl-mant').value = 600;
+      document.getElementById('fl-otros').value = 225;
+      document.getElementById('fl-base-prod').value = 221.50;
+      currentDestinos = [
+        { nombre: 'Tegucigalpa (Ciclos)', km: 250, dias: 2, pct: 16, viatico: 30.76 },
+        { nombre: 'Choluteca (Deportes Sur)', km: 380, dias: 3, pct: 16, viatico: 38.45 },
+        { nombre: 'Santa Rosa (Fitness)', km: 156, dias: 2, pct: 16, viatico: 30.76 },
+        { nombre: 'Tela (Pedales S.A.)', km: 104, dias: 1, pct: 16, viatico: 23.07 },
+        { nombre: 'La Esperanza (Xtreme)', km: 220, dias: 2, pct: 16, viatico: 30.76 },
+        { nombre: 'SPS (BYMAS Tienda)', km: 15, dias: 0.5, pct: 20, viatico: 11.53 }
+      ];
+      calcFlota();
+    }
+
+    function loadDihpesa() {
+      document.getElementById('flota-badge').textContent = 'Caso: DIHPESA (Diésel)';
+      document.getElementById('fl-volumen').value = 500000;
+      document.getElementById('fl-capacidad').value = 2500;
+      document.getElementById('fl-dias').value = 20;
+      document.getElementById('fl-diesel').value = 3.00;
+      document.getElementById('fl-rend').value = 18;
+      document.getElementById('fl-salario').value = 350;
+      document.getElementById('fl-mant').value = 650;
+      document.getElementById('fl-otros').value = 641.67;
+      document.getElementById('fl-base-prod').value = 3.00;
+      currentDestinos = [
+        { nombre: 'Tela', km: 104, dias: 1, pct: 10, viatico: 40 },
+        { nombre: 'Santa Rosa', km: 156, dias: 1, pct: 10, viatico: 40 },
+        { nombre: 'Tegucigalpa', km: 250, dias: 2, pct: 40, viatico: 65 },
+        { nombre: 'Tocoa', km: 311, dias: 2, pct: 15, viatico: 70 },
+        { nombre: 'Catacamas', km: 459, dias: 2, pct: 25, viatico: 80 }
+      ];
+      calcFlota();
+    }
+
+    function calcFlota() {
+      const vol = +document.getElementById('fl-volumen').value || 0;
+      const cap = Math.max(1, +document.getElementById('fl-capacidad').value || 1);
+      const diasHab = Math.max(1, +document.getElementById('fl-dias').value || 1);
+      const diesel = +document.getElementById('fl-diesel').value || 0;
+      const rend = Math.max(1, +document.getElementById('fl-rend').value || 1);
+      const fijoCamion = (+document.getElementById('fl-salario').value || 0) + (+document.getElementById('fl-mant').value || 0) + (+document.getElementById('fl-otros').value || 0);
+      const baseProd = +document.getElementById('fl-base-prod').value || 0;
+
+      let totalDiasCamion = 0;
+      const computed = currentDestinos.map(d => {
+        const unidDest = vol * (d.pct / 100);
+        const viajes = Math.ceil(unidDest / cap);
+        const diasCam = viajes * d.dias;
+        totalDiasCamion += diasCam;
+        const comb = ((d.km * 2) / rend) * diesel * viajes;
+        return { ...d, unidDest, viajes, diasCam, comb };
+      });
+
+      const camiones = Math.ceil(totalDiasCamion / diasHab);
+      document.getElementById('fl-res-camiones').textContent = `Camiones necesarios: ${camiones}`;
+      document.getElementById('kpi-camiones').textContent = camiones;
+
+      const costoFijoTotal = camiones * fijoCamion;
+
+      document.getElementById('flota-tbody').innerHTML = computed.map(d => {
+        const fijoAsig = costoFijoTotal * (d.pct / 100);
+        const viatTotal = d.viajes * d.viatico;
+        const unitEntregado = baseProd + ((d.comb + viatTotal + fijoAsig) / Math.max(1, d.unidDest));
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-medium text-slate-900">${d.nombre}</td>
+            <td class="p-3 text-right">${d.km} km</td>
+            <td class="p-3 text-right">${d.dias}</td>
+            <td class="p-3 text-right">${d.pct}%</td>
+            <td class="p-3 text-right font-semibold">${d.viajes}</td>
+            <td class="p-3 text-right">${d.diasCam.toFixed(1)}</td>
+            <td class="p-3 text-right">${fmt(d.comb)}</td>
+            <td class="p-3 text-right font-bold text-blue-700">${fmt(unitEntregado)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function calcCedi() {
+      const op = (+document.getElementById('cedi-alquiler').value || 0)
+        + (+document.getElementById('cedi-mant').value || 0)
+        + (+document.getElementById('cedi-it').value || 0)
+        + (+document.getElementById('cedi-seg').value || 0)
+        + (+document.getElementById('cedi-serv').value || 0)
+        + (+document.getElementById('cedi-dep').value || 0)
+        + (+document.getElementById('cedi-imp').value || 0);
+      const persBase = +document.getElementById('cedi-pers').value || 0;
+      const conPrest = document.getElementById('cedi-prestaciones').checked;
+      const nom = conPrest ? persBase * (14 / 12) : persBase;
+      const total = op + nom;
+      const vol = Math.max(1, +document.getElementById('cedi-vol').value || 1);
+
+      document.getElementById('cedi-res-op').textContent = fmt(op);
+      document.getElementById('cedi-res-nom').textContent = fmt(nom);
+      document.getElementById('cedi-res-total').textContent = fmt(total);
+      document.getElementById('cedi-res-unit').textContent = '$' + (total / vol).toFixed(4);
+      document.getElementById('kpi-cedi').textContent = fmt(total);
+    }
+
+    // Init
+    loadDemosa();
+    loadBymas();
+    calcCedi();
+  </script>
+</body>
+</html>
